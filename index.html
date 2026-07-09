@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Pip Package List</title>
+<style>
+body {
+    font-family: monospace;
+    background: #111;
+    color: #fff;
+    padding: 20px;
+}
+.package {
+    padding: 8px;
+    margin: 5px;
+    background: #222;
+    border-radius: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Python Pip Packages</h2>
+
+<div id="list">Loading...</div>
+
+<script>
+async function loadPackages() {
+    const list = document.getElementById("list");
+
+    try {
+        const response = await fetch("./api/list-pip.json");
+        const data = await response.json();
+
+        list.innerHTML = "";
+
+        const packages = data.packages || data;
+
+        if (Array.isArray(packages)) {
+            packages.forEach((pkg, index) => {
+                let name = pkg.name || pkg.package || pkg;
+                let version = pkg.version || "";
+
+                list.innerHTML += `
+                    <div class="package">
+                        ${index + 1}. ${name} ${version}
+                    </div>
+                `;
+            });
+        } else {
+            Object.entries(packages).forEach(([name, version], index) => {
+                list.innerHTML += `
+                    <div class="package">
+                        ${index + 1}. ${name} ${version}
+                    </div>
+                `;
+            });
+        }
+
+    } catch (e) {
+        list.innerHTML = "Error loading packages: " + e;
+        console.log(e);
+    }
+}
+
+loadPackages();
+</script>
+
+</body>
+</html>
